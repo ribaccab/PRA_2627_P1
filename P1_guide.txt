@@ -1,0 +1,115 @@
+PRACTICE 1 - Generic lists + 2D drawing : WHAT IS IN EACH FILE
+==============================================================
+
+IMPORTANT RULES
+- Template classes (List, ListArray, Node, ListLinked) are HEADER ONLY:
+  everything is in the .h, there is no .cpp for them.
+- Normal classes (Point2D, Shape, Circle, Rectangle, Square, Drawing) have a .h
+  (declaration) and a .cpp (code).
+- Every time you add a .cpp you must add rules to the Makefile.
+
+PART 1 - LISTS (header only)
+----------------------------
+List.h
+  Abstract interface List<T>: insert, append, prepend, remove, get, search,
+  empty, size, virtual destructor. No code, only "= 0" methods.
+  -> Change to ADD a new method to the interface (then you MUST implement it in
+     ListArray.h AND ListLinked.h).
+
+ListArray.h
+  List with a dynamic ARRAY. Attributes: arr, max, n, MINSIZE (=2).
+  Private resize() doubles/halves the array. insert/remove shift elements.
+  Also operator[] and operator<<.
+  -> Change for: new method on the array list, change growth/shrink rule
+     (inside insert() and remove()), change print format (operator<<).
+
+Node.h
+  Node<T>: data + pointer next. Constructor and operator<<.
+
+ListLinked.h
+  List with LINKED NODES. Attributes: first, n. Destructor frees the nodes.
+  insert/remove/get walk the nodes. Also operator[] and operator<<.
+  -> Change for: new method on the linked list, change print format.
+
+testListArray.cpp / testListLinked.cpp / testNode.cpp
+  Test programs for each of the three classes above.
+
+PART 2 - DRAWING (.h + .cpp)
+----------------------------
+Point2D.h / Point2D.cpp
+  Point (x, y). distance() static, operators ==, !=, <<.
+
+Shape.h / Shape.cpp
+  Abstract base class. Attribute color ("red","green","blue" only, otherwise
+  std::invalid_argument). Pure virtual: area, perimeter, translate, print.
+  -> Change for: new valid colour (set_color in Shape.cpp), new common method
+     (declare in Shape.h; if pure virtual you MUST implement it in Circle and
+     Rectangle).
+
+Circle.h / Circle.cpp
+  Derived from Shape. Attributes center (Point2D) and radius (>= 0).
+  area = pi*r^2 (pi = 3.141592), perimeter, translate (moves the center),
+  print, operator<<.
+
+Rectangle.h / Rectangle.cpp
+  Derived from Shape. 4 vertices in a dynamic array (Point2D* vs).
+  Has copy constructor, destructor, operator= (deep copy). Private static
+  check() validates the vertices (opposite sides equal). area, perimeter,
+  translate, print, operator<<, get_vertex, operator[], set_vertices.
+
+Square.h / Square.cpp
+  Derived from Rectangle. No new attributes. Its own check() (4 equal sides),
+  set_vertices() and print()/operator<< that print "Square".
+
+Drawing.h / Drawing.cpp
+  Keeps a List<Shape*>* shapes (ListLinked chosen in the constructor in
+  Drawing.cpp; to use the array version change it to new ListArray<Shape*>()
+  and include ListArray.h). add_front, add_back, print_all,
+  get_area_all_circles, move_squares (both use dynamic_cast).
+  Drawing does NOT delete the figures, only the list.
+
+testPoint2D.cpp, testCircle.cpp, testRectangle.cpp, testSquare.cpp,
+testDrawing.cpp
+  Test programs for each class.
+
+Makefile
+  One rule per .o and per test executable (bin/testXXX). "make" builds all,
+  "make bin/testCircle" builds one, "make clean" deletes .o and bin/.
+
+.gitignore
+  Tells git to ignore *.o, *.gch, *.pch and bin/.
+
+QUICK GUIDE: "IF THEY ASK ME TO..."
+-----------------------------------
+- Add a new shape (e.g. Triangle)        -> new Triangle.h/.cpp derived from Shape
+                                            implementing area, perimeter, translate,
+                                            print; new test file; Makefile rules.
+- Add a new attribute to a shape         -> its .h (declare) and .cpp (constructor,
+                                            getter/setter, operator<<).
+- Add a method to Drawing (e.g. count
+  circles, total perimeter, move all)    -> Drawing.h (declare) + Drawing.cpp (loop
+                                            over shapes->get(i), use dynamic_cast to
+                                            pick a type) + testDrawing.cpp.
+- Change how a figure is printed         -> operator<< in that class's .cpp.
+- Change validation (colour, radius,
+  vertices)                              -> Shape.cpp set_color / Circle.cpp set_radius /
+                                            Rectangle.cpp or Square.cpp check().
+- Change area/perimeter formula          -> area()/perimeter() in the figure's .cpp.
+- New list method (e.g. "count of x",
+  "reverse")                             -> List.h + ListArray.h + ListLinked.h.
+- Change error messages                  -> the throw lines of that function.
+- Swap list implementation in Drawing    -> constructor in Drawing.cpp.
+
+HOW TO COMPILE AND RUN
+----------------------
+make                      builds everything
+make bin/testListArray    builds one test (same for the others)
+./bin/testListArray       runs it
+make clean                deletes .o files and bin/
+(The lines under each rule in the Makefile must start with a TAB.)
+
+GIT REMINDER
+------------
+git add <files>
+git commit -m "message"
+git push
